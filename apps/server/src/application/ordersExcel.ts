@@ -89,7 +89,7 @@ export function dailyOrderSheets(ctx: AppContext, day: string): Sheet[] {
   );
   const items = ctx.db.all<Row>(
     `SELECT s.invoice_no, i.sku_snapshot, i.name_snapshot, i.unit_name_snapshot, i.qty_milli, i.delivered_qty_milli, i.unit_price_minor,
-            i.discount_minor + i.allocated_order_discount_minor AS discount_minor, i.line_total_minor, s.status
+            i.discount_minor + i.allocated_order_discount_minor AS discount_minor, i.line_total_minor, s.status, s.fulfillment
      FROM sale_items i JOIN sales s ON s.id = i.sale_id
      WHERE s.store_id = ? AND s.business_date = ? ORDER BY s.sold_at, i.sort_order`,
     sid,
@@ -174,7 +174,7 @@ export function dailyOrderSheets(ctx: AppContext, day: string): Sheet[] {
         name: i.name_snapshot,
         unit: i.unit_name_snapshot,
         qty: i.qty_milli,
-        delivered: i.delivered_qty_milli,
+        delivered: i.fulfillment === 'delivery' ? i.delivered_qty_milli : null, // đơn lấy tại cửa hàng: để trống
         price: i.unit_price_minor,
         discount: i.discount_minor,
         total: i.line_total_minor,
