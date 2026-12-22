@@ -1,6 +1,6 @@
 {
   "name": "water-holoai",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "type": "module",
   "description": "HOLO Water - phần mềm quản lý đại lý nước uống: lịch giao định kỳ, chuyến giao, vỏ bình và tiền cọc; chạy trên 1 máy Windows hoặc trên máy chủ (VPS)",
