@@ -167,6 +167,7 @@ export const StoreSettingsInput = z.object({
   showQrOnReceipt: z.boolean(),
   backupExternalDir: optText(400),
   backupPasswordEnabled: z.boolean().optional(),
+  backupOrdersExcel: z.boolean().optional(),
   updateCheckEnabled: z.boolean(),
   blockOverdueDebt: z.boolean().optional(),
   defaultFeeMode: z.enum(['per_km', 'per_trip', 'free']).optional(),
