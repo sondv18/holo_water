@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { FileSpreadsheet, FileText } from 'lucide-react';
 import { api, download, errMsg } from '../lib/api.ts';
-import { d as dateOnly, dt, money, qty, METHOD_LABEL } from '../lib/format.ts';
+import { d as dateOnly, dt, money, qty, METHOD_LABEL, dIso } from '../lib/format.ts';
 import { toast } from '../lib/store.ts';
 import { t } from '../lib/i18n.ts';
 import { DateRange, rangeQs, todayRange, type Range } from '../components/DateRange.tsx';
@@ -197,7 +197,7 @@ export default function Reports() {
           rowKey={(r) => r.id}
           columns={[
             { key: 'no', header: t('Chuyến'), primary: true, className: 'whitespace-nowrap', render: (r) => <span className="font-mono text-xs">{r.docNo}</span> },
-            { key: 'd', header: t('Ngày'), className: 'whitespace-nowrap', render: (r) => r.date },
+            { key: 'd', header: t('Ngày'), className: 'whitespace-nowrap', render: (r) => dIso(r.date) },
             { key: 'rt', header: t('Tuyến'), className: 'min-w-36', render: (r) => r.routeName ?? '' },
             { key: 'dr', header: t('Tài xế'), className: 'min-w-32', render: (r) => r.driverName },
             { key: 'n', header: t('Điểm giao'), align: 'right', render: (r) => `${r.delivered}/${r.deliveries}` },

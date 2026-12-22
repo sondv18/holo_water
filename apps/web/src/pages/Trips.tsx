@@ -6,7 +6,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Plus, Printer, Truck } from 'lucide-react';
 import { tripLineDiff } from '@water/shared';
 import { api, errMsg } from '../lib/api.ts';
-import { dt, money, qty, todayIso } from '../lib/format.ts';
+import { dt, money, qty, todayIso, dIso } from '../lib/format.ts';
 import { printUrl } from '../lib/print.ts';
 import { toast, useApp } from '../lib/store.ts';
 import { t } from '../lib/i18n.ts';
@@ -65,7 +65,7 @@ export default function Trips() {
           empty={tab === 'open' ? t('Chưa có chuyến đang chạy. Bấm Lập chuyến giao để xếp đơn cho tài xế.') : t('Chưa có dữ liệu')}
           columns={[
             { key: 'no', header: t('Chuyến'), primary: true, render: (r) => <span className="font-mono">{r.docNo}</span> },
-            { key: 'd', header: t('Ngày'), render: (r) => r.date },
+            { key: 'd', header: t('Ngày'), render: (r) => dIso(r.date) },
             { key: 'rt', header: t('Tuyến'), render: (r) => r.routeName ?? '' },
             { key: 'dr', header: t('Tài xế / xe'), render: (r) => [r.driverName, r.plate].filter(Boolean).join(' · ') },
             { key: 'n', header: t('Điểm giao'), align: 'right', render: (r) => `${r.delivered}/${r.deliveries}` },
@@ -308,7 +308,7 @@ function TripDialog({ id, onClose }: { id: string; onClose: () => void }) {
           <div className="flex flex-wrap items-center gap-2">
             <Badge color={STATUS[tr.status]?.color}>{t(STATUS[tr.status]?.label ?? tr.status)}</Badge>
             <span>
-              {tr.date} · {tr.routeName ?? t('Không theo tuyến')} · {tr.driverName} {tr.driverPhone ?? ''} {tr.plate ? `· ${tr.plate}` : ''}
+              {dIso(tr.date)} · {tr.routeName ?? t('Không theo tuyến')} · {tr.driverName} {tr.driverPhone ?? ''} {tr.plate ? `· ${tr.plate}` : ''}
             </span>
           </div>
           <div className="grid gap-2 md:grid-cols-4">

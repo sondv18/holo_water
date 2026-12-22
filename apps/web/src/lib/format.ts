@@ -8,6 +8,8 @@ export const money = (v: number | null | undefined) => (v === null || v === unde
 export const qty = (v: number | null | undefined) => (v === null || v === undefined ? '—' : formatQty(v));
 export const dt = (v: number | null | undefined) => (v ? formatDateTime(v, tz()) : '—');
 export const d = (v: number | null | undefined) => (v ? formatDate(v, tz()) : '—');
+/** Ngày dạng yyyy-mm-dd (ngày nghiệp vụ) → dd/mm/yyyy. */
+export const dIso = (v: string | null | undefined) => (v && /^\d{4}-\d{2}-\d{2}$/.test(v) ? `${v.slice(8, 10)}/${v.slice(5, 7)}/${v.slice(0, 4)}` : (v ?? '—'));
 
 /** 'YYYY-MM-DD' theo múi giờ cửa hàng. */
 export function isoDate(epoch: number): string {

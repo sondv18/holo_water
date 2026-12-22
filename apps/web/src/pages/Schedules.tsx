@@ -6,7 +6,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { CalendarCheck, PauseCircle, Plus } from 'lucide-react';
 import { addDays } from '@water/shared';
 import { api, errMsg } from '../lib/api.ts';
-import { money, qty, todayIso } from '../lib/format.ts';
+import { money, qty, todayIso, dIso } from '../lib/format.ts';
 import { toast, useApp } from '../lib/store.ts';
 import { t } from '../lib/i18n.ts';
 import { Alert, Badge, Button, Checkbox, Field, Input, Modal, PageHeader, QtyInput, Select, Table, Tabs } from '../components/ui.tsx';
@@ -259,14 +259,14 @@ function AllTab({ canWrite }: { canWrite: boolean }) {
           },
           { key: 'p', header: t('Hàng'), render: (r) => `${qty(r.qtyMilli)} ${r.unitName} ${r.productName}` },
           { key: 'f', header: t('Chu kỳ'), render: (r) => scheduleText(r) },
-          { key: 'n', header: t('Lần giao tới'), render: (r) => r.nextDates.join(', ') },
+          { key: 'n', header: t('Lần giao tới'), render: (r) => r.nextDates.map(dIso).join(', ') },
           {
             key: 's',
             header: '',
             render: (r) => (
               <div className="flex items-center gap-1">
                 {!r.active && <Badge>{t('Ngừng')}</Badge>}
-                {r.pauseFrom && <Badge color="amber">{r.pauseTo ? t('Nghỉ {from} đến {to}', { from: r.pauseFrom, to: r.pauseTo }) : t('Nghỉ từ {from}', { from: r.pauseFrom })}</Badge>}
+                {r.pauseFrom && <Badge color="amber">{r.pauseTo ? t('Nghỉ {from} đến {to}', { from: dIso(r.pauseFrom), to: dIso(r.pauseTo) }) : t('Nghỉ từ {from}', { from: dIso(r.pauseFrom) })}</Badge>}
                 {canWrite && (
                   <Button
                     size="sm"

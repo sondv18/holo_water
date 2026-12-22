@@ -2,7 +2,7 @@
 // Phiếu chuyến giao cho tài xế: hàng xuất lên xe, danh sách điểm giao theo thứ tự tuyến, ô ghi vỏ thu và tiền thu (BR-41).
 import { useParams } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
-import { dt, money } from '../lib/format.ts';
+import { dt, money, dIso } from '../lib/format.ts';
 import { api } from '../lib/api.ts';
 import { t } from '../lib/i18n.ts';
 import { PrintA4 } from './PrintA4.tsx';
@@ -12,7 +12,7 @@ export default function PrintTrip() {
   const q = useQuery({ queryKey: ['print-trip', id], queryFn: () => api.get<any>(`/trips/${id}`) });
   const tr = q.data;
   return (
-    <PrintA4 ready={!!tr} title={t('PHIẾU CHUYẾN GIAO')} sub={tr && t('Số: {no} · Ngày: {date}', { no: tr.docNo, date: tr.date })}>
+    <PrintA4 ready={!!tr} title={t('PHIẾU CHUYẾN GIAO')} sub={tr && t('Số: {no} · Ngày: {date}', { no: tr.docNo, date: dIso(tr.date) })}>
       {tr && (
         <>
           <div className="meta">
