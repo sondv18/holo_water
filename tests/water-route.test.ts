@@ -170,6 +170,11 @@ describe('Lịch giao định kỳ', () => {
     expect(again.skipped.every((x: any) => x.reason === 'Đã tạo đơn')).toBe(true);
     const due2 = await admin.ok<any>('GET', `/schedules/due?date=${date}`);
     expect(due2.items.find((x: any) => x.id === s1).runStatus).toBe('created');
+    // Hôm nay đã tạo đơn: cột Lần giao tới bắt đầu từ lần sau, không còn ghi hôm nay
+    const list = await admin.ok<any[]>('GET', '/schedules');
+    expect(list.find((x: any) => x.id === s1).nextDates[0]).toBe(addDays(date, 7));
+    expect(list.find((x: any) => x.id === s2).nextDates[0]).toBe(addDays(date, 1));
+    expect((await admin.ok<any>('GET', `/schedules/${s1}`)).nextDates[0]).toBe(addDays(date, 7));
   });
 
   it('BR-31 khách vượt hạn mức nợ thì bỏ qua và báo lý do, các điểm giao khác vẫn tạo', async () => {

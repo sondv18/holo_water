@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Lịch giao định kỳ (BR-30 .. BR-33): khách nhận nước theo chu kỳ ngày hoặc theo thứ trong tuần.
 // Tạo đơn tự động theo lịch có bước xác nhận: xem danh sách đến hạn, chọn, rồi mới tạo đơn (gộp theo điểm giao).
-import { isScheduleDue, nextDueDates, priceForLevel, type PriceLevel, type ScheduleInput, type ScheduleRule } from '@water/shared';
+import { addDays, isScheduleDue, nextDueDates, priceForLevel, type PriceLevel, type ScheduleInput, type ScheduleRule } from '@water/shared';
 import type { Row } from '../db/database.ts';
 import { requirePerm, type Actor, type AppContext } from '../core/context.ts';
 import { AppError, badRequest, conflict, notFound } from '../core/errors.ts';
@@ -31,7 +31,8 @@ const SELECT = `SELECT sc.*, st.name AS site_name, st.address, st.route_id, st.r
   JOIN product_units pu ON pu.id = sc.product_unit_id JOIN units u ON u.id = pu.unit_id
   JOIN product_variants v ON v.id = pu.variant_id JOIN products p ON p.id = v.product_id`;
 
-function dto(r: Row, today?: string) {
+/** doneToday: lịch đã tạo đơn / bỏ qua cho hôm nay => lần giao tới tính từ ngày mai. */
+function dto(r: Row, today?: string, doneToday = false) {
   const rule = ruleOf(r);
   const unitPrice = priceForLevel(
     { retail_price_minor: r.retail_price_minor, business_price_minor: r.business_price_minor, dealer_price_minor: r.dealer_price_minor },
@@ -65,7 +66,7 @@ function dto(r: Row, today?: string) {
     pauseReason: r.pause_reason as string | null,
     active: rule.active,
     note: r.note as string | null,
-    nextDates: today ? nextDueDates(rule, today, 3) : [],
+    nextDates: today ? nextDueDates(rule, doneToday ? addDays(today, 1) : today, 3) : [],
   };
 }
 
@@ -93,13 +94,25 @@ export function listSchedules(ctx: AppContext, opts: { q?: string; siteId?: stri
     where.push('(sc.code LIKE ? OR st.name LIKE ? OR st.address LIKE ? OR c.name LIKE ? OR c.phone LIKE ?)');
     params.push(like, like, like, like, like);
   }
-  return ctx.db.all<Row>(`${SELECT} WHERE ${where.join(' AND ')} ORDER BY rt.name, st.route_seq, c.name LIMIT 1000`, ...params).map((r) => dto(r, opts.today));
+  const rows = ctx.db.all<Row>(`${SELECT} WHERE ${where.join(' AND ')} ORDER BY rt.name, st.route_seq, c.name LIMIT 1000`, ...params);
+  const done = opts.today ? ranOn(ctx, opts.today) : new Set<string>();
+  return rows.map((r) => dto(r, opts.today, done.has(r.id as string)));
+}
+
+/** Các lịch đã chạy (tạo đơn hoặc bỏ qua) trong ngày. */
+function ranOn(ctx: AppContext, day: string): Set<string> {
+  const rows = ctx.db.all<Row>(
+    'SELECT r.schedule_id FROM schedule_runs r JOIN delivery_schedules sc ON sc.id = r.schedule_id WHERE r.run_date = ? AND sc.store_id = ?',
+    day,
+    ctx.storeId(),
+  );
+  return new Set(rows.map((x) => x.schedule_id as string));
 }
 
 export function getSchedule(ctx: AppContext, id: string, today?: string) {
   const r = ctx.db.get<Row>(`${SELECT} WHERE sc.id = ? AND sc.store_id = ?`, id, ctx.storeId());
   if (!r) throw notFound('Lịch giao');
-  return dto(r, today);
+  return dto(r, today, !!today && ranOn(ctx, today).has(id));
 }
 
 export function saveSchedule(ctx: AppContext, actor: Actor, id: string | null, input: ScheduleInput): string {
