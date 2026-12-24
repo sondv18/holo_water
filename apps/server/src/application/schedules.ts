@@ -290,7 +290,7 @@ export function generateScheduledOrders(ctx: AppContext, actor: Actor, date: str
         const draft = createDraft(ctx, actor, `sched:${siteId}:${date}`);
         if (draft.status !== 'open') throw conflict('SCHEDULE_RUN_EXISTS', 'Đơn theo lịch của điểm giao này đã được tạo');
         patchDraft(ctx, actor, draft.id, { customerId: first.customerId });
-        patchDraft(ctx, actor, draft.id, { siteId, fulfillment: 'delivery', note: `Giao theo lịch ${date}`, label: first.siteName.slice(0, 40) });
+        patchDraft(ctx, actor, draft.id, { siteId, fulfillment: 'delivery', note: `Giao theo lịch ${date.split('-').reverse().join('/')}`, label: first.siteName.slice(0, 40) });
         for (const sid of ids) {
           const s = due.get(sid)!;
           addItem(ctx, actor, draft.id, { productUnitId: s.productUnitId, qtyMilli: s.qtyMilli });
