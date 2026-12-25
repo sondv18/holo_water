@@ -18,8 +18,8 @@ using System.Windows.Forms;
 [assembly: AssemblyProduct("HOLO Water")]
 [assembly: AssemblyDescription("Phan mem quan ly dai ly nuoc uong - GPL-3.0-or-later")]
 [assembly: AssemblyCopyright("HOLO Water contributors - GPL-3.0-or-later")]
-[assembly: AssemblyVersion("0.1.2.0")]
-[assembly: AssemblyFileVersion("0.1.2.0")]
+[assembly: AssemblyVersion("0.1.3.0")]
+[assembly: AssemblyFileVersion("0.1.3.0")]
 
 namespace WaterHoloAI
 {
