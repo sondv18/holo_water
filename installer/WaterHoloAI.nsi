@@ -1,13 +1,13 @@
 ﻿; SPDX-License-Identifier: GPL-3.0-or-later
 ; Bộ cài HOLO Water - cài theo người dùng (không cần quyền Administrator)
-; Build: makensis /DVERSION=0.1.5 /DSRCDIR=..\release\WaterHoloAI /DOUTFILE=..\release\WaterHoloAI-0.1.5-Setup.exe WaterHoloAI.nsi
+; Build: makensis /DVERSION=0.1.6 /DSRCDIR=..\release\WaterHoloAI /DOUTFILE=..\release\WaterHoloAI-0.1.6-Setup.exe WaterHoloAI.nsi
 Unicode true
 ManifestDPIAware true
 RequestExecutionLevel user
 SetCompressor /SOLID lzma
 
 !ifndef VERSION
-  !define VERSION "0.1.5"
+  !define VERSION "0.1.6"
 !endif
 !ifndef SRCDIR
   !define SRCDIR "..\release\WaterHoloAI"
