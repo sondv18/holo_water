@@ -81,6 +81,7 @@ import * as shells from '../application/shells.ts';
 import * as trips from '../application/trips.ts';
 import * as schedules from '../application/schedules.ts';
 import { writeLauncherConfig, checkForUpdate, diagnostics } from '../application/system.ts';
+import { EXIT_INSTALL_UPDATE, prepareInstall, startUpdate, updateState } from '../application/selfUpdate.ts';
 import { createLabelJob, LabelJobInput, renderLabelJob, LABEL_PRINT_JS } from '../application/labels.ts';
 
 const DISCOUNT_LIMITS = z.object({
@@ -96,6 +97,16 @@ function nextDay(d: string): string {
 }
 
 export async function registerRoutes(app: FastifyInstance, ctx: AppContext, opts: { port: number }): Promise<void> {
+  /** Đóng máy chủ sau khi trả lời xong; launcher đọc mã thoát để biết việc tiếp theo. */
+  const exitSoon = (code: number) => {
+    if (ctx.opts.exit) return ctx.opts.exit(code);
+    setTimeout(() => {
+      app.close().finally(() => {
+        ctx.db.close();
+        process.exit(code);
+      });
+    }, 100);
+  };
   const A = (req: FastifyRequest): Actor => req.actor!;
   const need = (req: FastifyRequest, p: Permission) => requirePerm(A(req), p);
   const q = (req: FastifyRequest) => req.query as Record<string, string | undefined>;
@@ -974,6 +985,22 @@ export async function registerRoutes(app: FastifyInstance, ctx: AppContext, opts
     platform: process.platform,
     mode: ctx.isServer ? 'server' : 'desktop',
   }));
+  // Cập nhật ngay (bản cài Windows): tải, sao lưu, rồi thoát để launcher mở bộ cài
+  app.post(`${base}/system/update/start`, async (req) => {
+    need(req, 'settings.manage');
+    return startUpdate(ctx);
+  });
+  app.get(`${base}/system/update/status`, async (req) => {
+    need(req, 'settings.manage');
+    return updateState(ctx);
+  });
+  app.post(`${base}/system/update/install`, async (req, reply) => {
+    need(req, 'settings.manage');
+    const r = await prepareInstall(ctx, A(req));
+    reply.send({ ok: true, ...r });
+    exitSoon(EXIT_INSTALL_UPDATE);
+    return reply;
+  });
   app.get(`${base}/system/update-check`, async (req) => {
     const r: Awaited<ReturnType<typeof checkForUpdate>> = await checkForUpdate(ctx);
     return 'error' in r && typeof r.error === 'string' ? { ...r, error: translateMessage(reqLang(req), r.error) } : r;
@@ -1025,12 +1052,7 @@ export async function registerRoutes(app: FastifyInstance, ctx: AppContext, opts
       }
     }
     reply.send({ ok: true });
-    setTimeout(() => {
-      app.close().finally(() => {
-        ctx.db.close();
-        process.exit(0);
-      });
-    }, 100);
+    exitSoon(0);
     return reply;
   });
 
